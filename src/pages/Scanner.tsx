@@ -159,7 +159,7 @@ export default function Scanner() {
         ))}
       </div>
 
-      {
+      
         {/* <div className="flex flex-wrap items-center gap-2 bg-paper px-2 pb-2">
         <label className="sr-only" htmlFor="card-type">{t("employeeCard")}</label>
         <select id="card-type" className="field !w-auto flex-1" value={cardType} disabled={!scanning} onChange={(e) => { looked.current.clear(); setCardType(e.target.value as CardType); }}>
@@ -168,7 +168,7 @@ export default function Scanner() {
         </select>
         {cardType === "employee" && <span className="text-xs text-ink-2">{t("employeeCardHint")}</span>}
       </div> */}
-      }
+      
 
       <div ref={view} className="relative min-h-0 flex-1 overflow-hidden">
         <video ref={cam.videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" />
