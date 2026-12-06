@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { UserSyncTable } from "../components/UserSyncTable";
+import { useSummary } from "../lib/useSummary";
 import { ManualEntry } from "../components/ManualEntry";
 import { ResultPanel, type Shown } from "../components/ResultPanel";
 import { useOffline } from "../offline/provider";
@@ -22,8 +24,31 @@ type Phase = { k: "scanning" } | { k: "busy"; shown: Shown } | { k: "result"; sh
 const COOLDOWN_MS = 8000;
 const read = <T,>(key: string, fallback: T): T => { try { return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback; } catch { return fallback; } };
 
+function ScannerUserSyncStatus() {
+  const { t, lang } = useI18n();
+  const { data, offline, reload } = useSummary(null);
+
+  return (
+    <div className="border-t border-ink/20 p-3">
+      {offline && <p role="status">{t("bannerOffline")}</p>}
+      {data?.syncUsers ? (
+        <UserSyncTable users={data.syncUsers} stale={offline} />
+      ) : offline ? (
+        <button type="button" className="btn" onClick={() => void reload()}>
+          {t("tryAgain")}
+        </button>
+      ) : (
+        <p role="status">{data
+          ? (lang === "ar" ? "بيانات مزامنة المستخدمين غير متاحة." : "User sync data is unavailable.")
+          : t("loading")}</p>
+      )}
+    </div>
+  );
+}
+
 export default function Scanner() {
   const { t } = useI18n(); const { user } = useAuth(); const offline = useOffline();
+  const [showUserSync, setShowUserSync] = useState(false);
   const currentOffline = useRef(offline); currentOffline.current = offline;
   const [mode, setMode] = useState<Direction>(() => read("att.mode", "IN"));      // stays until the officer changes it
   const [sound, setSound] = useState<boolean>(() => read("att.sound", true));
@@ -149,6 +174,16 @@ export default function Scanner() {
   return (
     <div className="flex scanner-layout flex-col bg-ink">
       <OfflineBadge />
+      {user?.role === "ADMIN" && (
+        <details className="shrink-0 bg-paper text-ink" onToggle={(event) => setShowUserSync(event.currentTarget.open)}>
+          <summary className="cursor-pointer px-3 py-2 font-semibold">{t("userSyncTitle")}</summary>
+          {showUserSync && (
+            <div className="max-h-[35vh] overflow-y-auto">
+              <ScannerUserSyncStatus />
+            </div>
+          )}
+        </details>
+      )}
       <div className="grid grid-cols-2 gap-2 bg-paper p-2" role="radiogroup" aria-label={t("navScanner")}>
         {(["IN", "OUT"] as const).map((m) => (
           <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
