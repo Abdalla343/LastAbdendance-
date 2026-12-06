@@ -66,13 +66,10 @@ export default function Scanner() {
   const finish = useCallback((viewData: ScanView, value: string) => {
     ignore.current.set(value, Date.now() + COOLDOWN_MS);
     if (viewData.worker) { ignore.current.set(viewData.worker.nationalId, Date.now() + COOLDOWN_MS); if (viewData.worker.workerId) ignore.current.set(viewData.worker.workerId.toUpperCase(), Date.now() + COOLDOWN_MS); }
-    beep(
-      viewData.state === "PENDING" || (viewData.outcome === "APPROVED" && !viewData.warning) ? "ok" :
-      viewData.outcome === "ALREADY_REGISTERED" ? "warn" :
-      viewData.outcome === "NOT_APPROVED" && viewData.rejectionReason === "NO_CHECK_IN" ? "noCheckIn" :
-      "bad",
-      sound
-    );
+    const tone = viewData.outcome === "NOT_APPROVED" ? "bad" :
+      viewData.outcome === "NOT_FOUND" || viewData.outcome === "ALREADY_REGISTERED" || viewData.warning ? "warn" :
+      "ok";
+    beep(tone, sound);
     changePhase({ k: "result", shown: { kind: "result", view: viewData, value } });
     window.clearTimeout(timer.current); timer.current = window.setTimeout(back, viewData.outcome === "APPROVED" ? 3000 : 6000);
   }, [back, changePhase, sound]);
