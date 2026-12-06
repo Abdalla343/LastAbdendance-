@@ -66,7 +66,9 @@ export default function Scanner() {
   const finish = useCallback((viewData: ScanView, value: string) => {
     ignore.current.set(value, Date.now() + COOLDOWN_MS);
     if (viewData.worker) { ignore.current.set(viewData.worker.nationalId, Date.now() + COOLDOWN_MS); if (viewData.worker.workerId) ignore.current.set(viewData.worker.workerId.toUpperCase(), Date.now() + COOLDOWN_MS); }
-   if (viewData.state !== "PENDING") beep(
+  if (viewData.state === "PENDING") {
+  beep("warn", sound);
+} else beep(
   viewData.outcome === "APPROVED" && !viewData.warning ? "ok" :
   viewData.outcome === "ALREADY_REGISTERED" ? "warn" :
   viewData.outcome === "NOT_APPROVED" && viewData.rejectionReason === "NO_CHECK_IN" ? "noCheckIn" :
