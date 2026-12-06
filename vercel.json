@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "http://na-one.enzonic.com:25811/api/:path*"
+      "destination": "http://fr29.enzonic.com:25508/api/:path*"
     },
     {
       "source": "/(.*)",
