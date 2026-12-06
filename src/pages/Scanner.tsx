@@ -66,15 +66,13 @@ export default function Scanner() {
   const finish = useCallback((viewData: ScanView, value: string) => {
     ignore.current.set(value, Date.now() + COOLDOWN_MS);
     if (viewData.worker) { ignore.current.set(viewData.worker.nationalId, Date.now() + COOLDOWN_MS); if (viewData.worker.workerId) ignore.current.set(viewData.worker.workerId.toUpperCase(), Date.now() + COOLDOWN_MS); }
-  if (viewData.state === "PENDING") {
-  beep("warn", sound);
-} else beep(
-  viewData.outcome === "APPROVED" && !viewData.warning ? "ok" :
-  viewData.outcome === "ALREADY_REGISTERED" ? "warn" :
-  viewData.outcome === "NOT_APPROVED" && viewData.rejectionReason === "NO_CHECK_IN" ? "noCheckIn" :
-  "bad",
-  sound
-);
+    beep(
+      viewData.state === "PENDING" || (viewData.outcome === "APPROVED" && !viewData.warning) ? "ok" :
+      viewData.outcome === "ALREADY_REGISTERED" ? "warn" :
+      viewData.outcome === "NOT_APPROVED" && viewData.rejectionReason === "NO_CHECK_IN" ? "noCheckIn" :
+      "bad",
+      sound
+    );
     changePhase({ k: "result", shown: { kind: "result", view: viewData, value } });
     window.clearTimeout(timer.current); timer.current = window.setTimeout(back, viewData.outcome === "APPROVED" ? 3000 : 6000);
   }, [back, changePhase, sound]);
@@ -161,16 +159,14 @@ export default function Scanner() {
         ))}
       </div>
 
-      
-        {/* <div className="flex flex-wrap items-center gap-2 bg-paper px-2 pb-2">
+      {<div className="flex flex-wrap items-center gap-2 bg-paper px-2 pb-2">
         <label className="sr-only" htmlFor="card-type">{t("employeeCard")}</label>
         <select id="card-type" className="field !w-auto flex-1" value={cardType} disabled={!scanning} onChange={(e) => { looked.current.clear(); setCardType(e.target.value as CardType); }}>
           <option value="national">{t("nationalCard")}</option>
           <option value="employee">{t("employeeCard")}</option>
         </select>
         {cardType === "employee" && <span className="text-xs text-ink-2">{t("employeeCardHint")}</span>}
-      </div> */}
-      
+      </div>}
 
       <div ref={view} className="relative min-h-0 flex-1 overflow-hidden">
         <video ref={cam.videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" />
@@ -200,7 +196,7 @@ export default function Scanner() {
         <button type="button" className="btn !min-h-12 flex-1" onClick={() => changePhase({ k: "manual", value: "", notFound: false })}>{t("typeId")}</button>
         {cam.torchSupported && <button type="button" className="btn !min-h-12" aria-pressed={cam.torchOn} onClick={() => void cam.toggleTorch()}>{cam.torchOn ? t("lightOff") : t("lightOn")}</button>}
         <button type="button" className="btn !min-h-12" aria-pressed={sound} onClick={() => setSound(!sound)}>{sound ? t("soundOn") : t("soundOff")}</button>
-        <input type="hidden" className="field !min-h-12 !w-28" aria-label={gate} disabled={true} placeholder={gate} value={gate} maxLength={32} onChange={(e) => setGate(e.target.value)} />
+        <input className="field !min-h-12 !w-28" aria-label={gate} disabled={true} placeholder={gate} value={gate} maxLength={32} onChange={(e) => setGate(e.target.value)} />
       </div>
       <footer className="scanner-credit" dir="ltr">Designed &amp; Developed by <strong>Abdalla Ahmed</strong></footer>
     </div>
